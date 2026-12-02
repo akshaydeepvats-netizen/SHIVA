@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHIVA</title>
+<meta name="description" content="Turn your college syllabus into a career roadmap: subject-to-skill map, missing bridge skills and a four-week project plan.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><canvas id="bgA"></canvas><svg class="mandala" viewBox="-200 -200 400 400" fill="none" stroke="currentColor" stroke-width=".6"><circle r="192" stroke-dasharray="1.5 5"/><circle r="180"/><circle r="158"/><circle r="104"/><circle r="64"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(0)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(30)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(60)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(90)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(120)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(150)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(180)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(210)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(240)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(270)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(300)"/><path d="M0 -150C26 -122 26 -100 0 -76C-26 -100 -26 -122 0 -150Z" transform="rotate(330)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(0)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(45)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(90)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(135)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(180)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(225)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(270)"/><path d="M0 -60C14 -46 14 -34 0 -22C-14 -34 -14 -46 0 -60Z" transform="rotate(315)"/><polygon points="0,-104 90,52 -90,52"/><polygon points="0,104 90,-52 -90,-52"/><polygon points="0,-60 52,30 -52,30"/><polygon points="0,60 52,-30 -52,-30"/><circle r="6"/></svg><canvas id="bgP"></canvas></div>
+<div class="auth" id="auth" hidden>
+  <section class="auth-card" aria-labelledby="auth-title">
+    <div class="auth-brand"><svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="SHIVA logo"><defs><linearGradient id="la-gold" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="56"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".45" stop-color="#F5B544"/><stop offset="1" stop-color="#C98A1B"/></linearGradient><linearGradient id="la-ring" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="58" y2="58"><stop offset="0" stop-color="#5CE1FF"/><stop offset=".55" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6AA9"/></linearGradient><radialGradient id="la-aura" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#F5B544" stop-opacity=".3"/><stop offset="1" stop-color="#F5B544" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="#080E26"/><circle cx="32" cy="32" r="31" fill="url(#la-aura)"/><path d="M39.72 5.08A28 28 0 1 1 24.28 5.08" fill="none" stroke="url(#la-ring)" stroke-width="1.4" stroke-linecap="round"/><g fill="none" stroke="url(#la-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 17V43"/><path d="M32 40C21 40 15.5 33 15.5 22.5"/><path d="M32 40C43 40 48.5 33 48.5 22.5"/><path d="M23 24.5C25 33.5 39 33.5 41 24.5"/></g><g fill="url(#la-gold)"><path d="M32 3.5L35.4 13.6 32 18 28.6 13.6Z"/><path d="M15.5 11.5L18.2 19.5 15.5 23 12.8 19.5Z"/><path d="M48.5 11.5L51.2 19.5 48.5 23 45.8 19.5Z"/><rect x="23" y="46.2" width="18" height="1.8" rx=".9"/><rect x="26" y="50.2" width="12" height="1.8" rx=".9"/><rect x="29" y="54.2" width="6" height="1.8" rx=".9"/></g></svg><b class="wordmark">SHIVA</b><span class="mono">Class to career, in four weeks</span></div>
+    <div class="atabs" role="tablist" aria-label="Account">
+      <button type="button" role="tab" class="atab" id="atab-login" aria-selected="true">Log in</button>
+      <button type="button" role="tab" class="atab" id="atab-register" aria-selected="false">Create account</button>
+    </div>
+    <div class="auth-head"><h1 id="auth-title">Welcome back</h1><p class="auth-sub" id="auth-sub"></p></div>
+    <form id="login-form" novalidate>
+      <div class="fld"><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" inputmode="email" aria-invalid="false"></div>
+      <div class="fld"><label for="li-pass">Password</label><div class="pwrow"><input id="li-pass" type="password" autocomplete="current-password" aria-invalid="false"><button type="button" class="show" data-for="li-pass" aria-pressed="false">Show</button></div></div>
+      <p class="err" id="li-err" role="alert"></p>
+      <button type="submit" class="btn wide" id="li-submit">Log in</button>
+    </form>
+    <form id="reg-form" novalidate hidden>
+      <div class="fld"><label for="rg-name">Full name</label><input id="rg-name" type="text" autocomplete="name" aria-invalid="false"></div>
+      <div class="fld"><label for="rg-email">Email</label><input id="rg-email" type="email" autocomplete="email" inputmode="email" aria-invalid="false"></div>
+      <div class="fld"><label for="rg-pass">Password</label><div class="pwrow"><input id="rg-pass" type="password" autocomplete="new-password" aria-invalid="false" aria-describedby="rg-help"><button type="button" class="show" data-for="rg-pass" aria-pressed="false">Show</button></div>
+        <div class="meter" aria-hidden="true"><span id="rg-meter"></span></div>
+        <p class="hint" id="rg-help"><span id="rg-meter-txt"></span> At least 8 characters with a letter and a number.</p></div>
+      <div class="fld"><label for="rg-pass2">Confirm password</label><div class="pwrow"><input id="rg-pass2" type="password" autocomplete="new-password" aria-invalid="false"><button type="button" class="show" data-for="rg-pass2" aria-pressed="false">Show</button></div></div>
+      <p class="err" id="rg-err" role="alert"></p>
+      <button type="submit" class="btn wide" id="rg-submit">Create my account</button>
+    </form>
+    <div class="or"><span>or</span></div>
+    <button type="button" class="btn ghost wide" id="guest-btn">Continue as guest</button>
+    <p class="hint center">Try everything without an account. Nothing is saved, so refreshing the page starts over.</p>
+    <button type="button" class="linkbtn" id="auth-back" hidden>Back to my guest session</button>
+    <p class="fine">Accounts are stored in this browser, on this device. Passwords are salted and hashed here and are never sent anywhere.</p>
+  </section>
+</div>
+<div class="shell" id="shell" hidden>
+  <aside class="side">
+    <div class="brand">
+      <svg width="54" height="54" viewBox="0 0 64 64" role="img" aria-label="SHIVA logo"><defs><linearGradient id="lg-gold" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="56"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".45" stop-color="#F5B544"/><stop offset="1" stop-color="#C98A1B"/></linearGradient><linearGradient id="lg-ring" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="58" y2="58"><stop offset="0" stop-color="#5CE1FF"/><stop offset=".55" stop-color="#9B7BFF"/><stop offset="1" stop-color="#FF6AA9"/></linearGradient><radialGradient id="lg-aura" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#F5B544" stop-opacity=".3"/><stop offset="1" stop-color="#F5B544" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="#080E26"/><circle cx="32" cy="32" r="31" fill="url(#lg-aura)"/><path d="M39.72 5.08A28 28 0 1 1 24.28 5.08" fill="none" stroke="url(#lg-ring)" stroke-width="1.4" stroke-linecap="round"/><g fill="none" stroke="url(#lg-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 17V43"/><path d="M32 40C21 40 15.5 33 15.5 22.5"/><path d="M32 40C43 40 48.5 33 48.5 22.5"/><path d="M23 24.5C25 33.5 39 33.5 41 24.5"/></g><g fill="url(#lg-gold)"><path d="M32 3.5L35.4 13.6 32 18 28.6 13.6Z"/><path d="M15.5 11.5L18.2 19.5 15.5 23 12.8 19.5Z"/><path d="M48.5 11.5L51.2 19.5 48.5 23 45.8 19.5Z"/><rect x="23" y="46.2" width="18" height="1.8" rx=".9"/><rect x="26" y="50.2" width="12" height="1.8" rx=".9"/><rect x="29" y="54.2" width="6" height="1.8" rx=".9"/></g></svg>
+      <div><b>SHIVA</b><span>Class to career, in four weeks</span></div>
+    </div>
+    <div class="acct" id="acct"></div>
+    <details id="setup" class="setup" open>
+      <summary><span class="mono">Your setup (tap to edit)</span><span class="sum" id="sum"></span></summary>
+      <div class="setup-body">
+        <div class="step"><span class="n">1</span><b>Your semester</b></div>
+        <label class="f" for="prog">Programme
+          <select id="prog"><option value="btech">B.Tech</option><option value="bca">BCA</option><option value="other">Other (paste your own)</option></select>
+        </label>
+        <div class="row2">
+          <label class="f" id="branch-wrap" for="branch"><span id="branch-lbl">Branch</span>
+            <select id="branch"></select>
+          </label>
+          <label class="f" id="sem-wrap" for="sem">Semester
+            <select id="sem"></select>
+          </label>
+        </div>
+        <p class="hint" id="sem-note" hidden></p>
+        <label class="f" for="syl">Subjects, one per line. Edit or paste your own.
+          <textarea id="syl" rows="6" spellcheck="false"></textarea>
+        </label>
+        <p class="hint" id="parsed" aria-live="polite"></p>
+        <div class="step"><span class="n">2</span><b>Target role</b></div>
+        <div class="chips" id="roles" role="radiogroup" aria-label="Target role"></div>
+        <p class="hint" id="role-hint"></p>
+        <div class="step"><span class="n">3</span><b>Where you are now</b></div>
+        <div class="chips" id="stages" role="radiogroup" aria-label="Current stage"></div>
+        <p class="hint" id="pace"></p>
+      </div>
+    </details>
+  </aside>
+  <main class="main"><div id="out"></div></main>
+</div>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/bg.js"></script>
+</body>
+</html>
