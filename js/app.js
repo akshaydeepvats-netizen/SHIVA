@@ -6,7 +6,7 @@ var LEGACY_KEY='s2s:v1',USERS_KEY='shiva:users',SESSION_KEY='shiva:session',DATA
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
-function blankState(){return {prog:'btech',branch:'cse',sem:'2',text:'',role:'web',stage:1,status:{},gaps:{},tasks:{},story:[],tab:'overview',filter:'all'};}
+function blankState(){return {prog:'btech',branch:'cse',sem:'2',text:'',role:'web',stage:1,status:{},gaps:{},tasks:{},story:[],tab:'overview',filter:'all',exam:'',days:[]};}
 var S=blankState();
 var AUTH={user:null,guest:false};
 var SAVED_AT=0;
@@ -24,6 +24,9 @@ function normalizeState(){
   if(!S.text)S.text=presetFor(S.prog,S.branch,+S.sem)||'';
   if(!S.tab)S.tab='overview';
   if(!S.filter)S.filter='all';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(S.exam||''))S.exam='';
+  if(!Array.isArray(S.days))S.days=[];
+  S.days=S.days.filter(function(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);}).slice(-400);
 }
 function save(){
   if(!AUTH.user)return false;
@@ -84,6 +87,143 @@ function ctx(){
   return {res:res,M:M,role:role,R:ROLES[role],gaps:gaps,plan:plan,inSyl:inSyl,doneGaps:doneGaps,total:total,doneT:doneT,pct:pct,stage:STAGES[S.stage-1]};
 }
 
+
+/* ---------- Future-ready features: exam pacing, streak, badges, role match, roadmap, backup ---------- */
+function pad2(n){return (n<10?'0':'')+n;}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function dayNum(k){var p=k.split('-');return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);}
+function touch(){var k=dayKey();if(S.days.indexOf(k)<0){S.days.push(k);if(S.days.length>400)S.days=S.days.slice(-400);}}
+function streakInfo(){
+  var set={};S.days.forEach(function(k){set[dayNum(k)]=1;});
+  var today=dayNum(dayKey()),n=set[today]?today:today-1,cur=0;
+  while(set[n]){cur++;n--;}
+  var nums=Object.keys(set).map(Number).sort(function(a,b){return a-b;}),best=0,run=0,prev=null;
+  nums.forEach(function(x){run=(prev!==null&&x===prev+1)?run+1:1;if(run>best)best=run;prev=x;});
+  return {cur:cur,best:best,today:!!set[today]};
+}
+function examInfo(){
+  if(!S.exam)return null;
+  var n=dayNum(S.exam)-dayNum(dayKey());
+  if(n<0)return {n:n,mode:'past'};
+  return {n:n,mode:n>21?'normal':(n>7?'light':'week')};
+}
+function paceHours(){
+  var e=examInfo(),h=HRS[S.stage-1];
+  if(e&&e.mode==='light')return Math.max(1,Math.round(h/2));
+  if(e&&e.mode==='week')return 0;
+  return h;
+}
+function examBanner(){
+  var e=examInfo();if(!e||e.mode==='past'||e.mode==='normal'){
+    if(e&&e.mode==='normal')return '<p class="note exam-line">Next exam in '+e.n+' days. Full pace until three weeks before.</p>';
+    return '';}
+  var when=e.n===0?'today':(e.n===1?'tomorrow':'in '+e.n+' days');
+  if(e.mode==='week')return '<section class="exam wk" role="status"><span class="mono">Exam week</span><h3>Exam '+when+'. Pause the project.</h3><p>Revise first. Only do a ten-minute task if it helps you relax. Your progress and streak are safe.</p></section>';
+  return '<section class="exam lt" role="status"><span class="mono">Exam mode</span><h3>Exam '+when+'. Light pace: about '+paceHours()+' hr a week.</h3><p>Pick only the smallest task from your next move. Full pace returns after the exam.</p></section>';
+}
+function badgeList(c){
+  var best=streakInfo().best,allG=Object.keys(S.gaps).length,allT=Object.keys(S.tasks).length;
+  var wk1=c.plan.weeks[0].tasks.every(function(t,i){return S.tasks[c.role+':0:'+i];});
+  return [
+    {n:'First step',d:'Finish one skill or task',on:allG+allT>=1},
+    {n:'Bridge builder',d:'Learn 3 bridge skills',on:allG>=3},
+    {n:'All bridges',d:'Learn every bridge skill for this role',on:c.doneGaps===c.gaps.length},
+    {n:'Week 1 done',d:'Finish week 1 of the capstone',on:wk1},
+    {n:'Capstone shipped',d:'Finish all 4 weeks',on:c.doneT===c.total},
+    {n:'Story keeper',d:'Save a semester to your story',on:S.story.length>=1},
+    {n:'7-day streak',d:'Be active 7 days in a row',on:best>=7}
+  ];
+}
+function streakCard(c){
+  var st=streakInfo(),b=badgeList(c),got=b.filter(function(x){return x.on;}).length;
+  var msg=st.cur===0?'Do one small thing today to start a streak.':(st.today?'Done for today. Come back tomorrow.':'Do one thing today to keep it going.');
+  return '<section class="card streak" aria-labelledby="h-streak"><div class="card-h"><div><h2 id="h-streak">Streak and badges</h2><p>'+msg+'</p></div>'+
+    '<div class="flame" aria-label="'+st.cur+' day streak"><b>'+st.cur+'</b><span>day'+(st.cur===1?'':'s')+'</span></div></div>'+
+    '<p class="note">Best streak '+st.best+' · badges '+got+' of '+b.length+(AUTH.user?'':' · guest progress is not kept after you leave')+'</p>'+
+    '<ul class="badges">'+b.map(function(x){return '<li class="bdg'+(x.on?' on':'')+'"><b>'+esc(x.n)+'</b><span>'+esc(x.d)+'</span><i class="sr">'+(x.on?'Earned':'Locked')+'</i></li>';}).join('')+'</ul></section>';
+}
+function roleMatches(c){
+  var out=[];
+  Object.keys(ROLES).forEach(function(id){
+    var gs=GAPS[id];if(!gs)return;
+    var hit=0,subj={};
+    gs.forEach(function(g){var h=false;g.from.forEach(function(f){if(c.inSyl[f]){h=true;subj[f]=1;}});if(h)hit++;});
+    out.push({id:id,name:ROLES[id].name,pct:Math.round(hit/gs.length*100),subj:Object.keys(subj).length,hit:hit,total:gs.length});
+  });
+  out.sort(function(a,b){return b.pct-a.pct||b.subj-a.subj;});
+  return out;
+}
+function matchCard(c){
+  var all=roleMatches(c),top=all.slice(0,3);
+  if(!all.length)return '';
+  var rows=top.map(function(r){
+    var cur=r.id===c.role;
+    return '<li class="rm"><div><b>'+esc(r.name)+'</b><span class="note">'+r.hit+' of '+r.total+' bridge skills build on your subjects</span></div>'+
+      '<div class="bar"><span style="width:'+r.pct+'%"></span></div><span class="mono">'+r.pct+'%</span>'+
+      (cur?'<span class="pill now">Current</span>':'<button type="button" class="btn ghost" id="rm-'+r.id+'" data-role="'+r.id+'">Switch</button>')+'</li>';
+  }).join('');
+  return '<section class="card" aria-labelledby="h-match"><div class="card-h"><div><h2 id="h-match">Roles your subjects fit best</h2><p>Based on how many of each role\'s bridge skills your current subjects already support.</p></div></div><ul class="rms">'+rows+'</ul></section>';
+}
+function roadmapCard(){
+  if(S.prog==='other')return '';
+  var info=S.prog==='bca'?BCA_P:BTECH,cur=+S.sem,rows='';
+  for(var s=cur;s<=Math.min(cur+2,info.max);s++){
+    var r=(S.prog==='bca'&&ROADMAP_BCA[s])||ROADMAP[s];if(!r)continue;
+    rows+='<li class="rd'+(s===cur?' now':'')+'"><span class="mono">Semester '+s+(s===cur?' · now':'')+'</span>'+
+      '<p><b>Focus</b> '+esc(r.f)+'</p><p><b>Build</b> '+esc(r.b)+'</p><p><b>Apply</b> '+esc(r.a)+'</p></li>';
+  }
+  if(!rows)return '';
+  return '<section class="card" aria-labelledby="h-road"><div class="card-h"><div><h2 id="h-road">Your next semesters</h2><p>A simple internship and portfolio path. Adjust it to your college calendar.</p></div></div><ol class="rds">'+rows+'</ol></section>';
+}
+function learnLinks(g){
+  var q=encodeURIComponent(g.n);
+  return '<div class="sk-links"><a href="https://www.youtube.com/results?search_query='+q+'+tutorial+for+beginners" target="_blank" rel="noopener noreferrer">Video tutorials</a>'+
+    '<a href="https://www.google.com/search?q='+q+'+free+course" target="_blank" rel="noopener noreferrer">Free courses</a></div>';
+}
+/* ---- backup and restore ---- */
+function exportData(){
+  return JSON.stringify({app:'SHIVA',v:1,exported:new Date().toISOString(),data:S},null,2);
+}
+function sanitizeImport(raw){
+  var p;try{p=JSON.parse(raw);}catch(e){return {err:'That is not valid JSON.'};}
+  if(!p||p.app!=='SHIVA'||typeof p.data!=='object'||!p.data)return {err:'This is not a SHIVA backup file.'};
+  var d=p.data,n=blankState(),KEY=/^[a-z]+:\d+(:\d+)?$/;
+  if(d.prog==='btech'||d.prog==='bca'||d.prog==='other')n.prog=d.prog;
+  if(typeof d.branch==='string'&&d.branch.length<20)n.branch=d.branch;
+  if(d.sem!=null)n.sem=String(d.sem).slice(0,2);
+  if(typeof d.text==='string')n.text=d.text.slice(0,6000);
+  if(typeof d.role==='string'&&ROLES[d.role])n.role=d.role;
+  if(d.stage>=1&&d.stage<=3)n.stage=+d.stage|0;
+  ['gaps','tasks'].forEach(function(k){var o=d[k];if(o&&typeof o==='object'){var c=0;Object.keys(o).forEach(function(x){if(c<500&&KEY.test(x)&&o[x]){n[k][x]=1;c++;}});}});
+  if(d.status&&typeof d.status==='object'){Object.keys(d.status).forEach(function(x){if(SUBJ[x]&&d.status[x]==='mastered')n.status[x]='mastered';});}
+  if(Array.isArray(d.story)){n.story=d.story.slice(0,60).map(function(e){
+    if(!e||typeof e!=='object')return null;
+    return {label:String(e.label||'').slice(0,120),role:String(e.role||'').slice(0,60),
+      subjects:Array.isArray(e.subjects)?e.subjects.slice(0,40).map(function(x){return String(x).slice(0,60);}):[],
+      resume:String(e.resume||'').slice(0,800)};}).filter(Boolean);}
+  if(/^\d{4}-\d{2}-\d{2}$/.test(d.exam||''))n.exam=d.exam;
+  if(Array.isArray(d.days))n.days=d.days.filter(function(x){return typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);}).slice(-400);
+  return {state:n};
+}
+var BACKUP_MSG='',BACKUP_OPEN=false;
+function applyImport(raw){
+  var r=sanitizeImport(raw);
+  if(r.err){BACKUP_MSG=r.err;return false;}
+  var keepTab=S.tab;S=r.state;S.tab=keepTab;normalizeState();save();
+  BACKUP_MSG='Backup restored.';
+  if(typeof setupControls==='function')setupControls();
+  return true;
+}
+function backupCard(){
+  return '<section class="card" aria-labelledby="h-bk"><div class="card-h"><div><h2 id="h-bk">Backup and restore</h2><p>Save your progress as a file, or restore it on another device or browser. Works for guests too.</p></div></div>'+
+    '<div class="btns"><button type="button" class="btn ghost" id="bk-export" data-bk="export">Copy backup</button>'+
+    '<button type="button" class="btn ghost" id="bk-dl" data-bk="download">Download backup file</button>'+
+    '<label class="btn ghost filebtn" for="bk-file">Restore from file<input type="file" id="bk-file" class="sr" accept=".json,application/json"></label></div>'+
+    '<label class="lbl" for="bk-paste">Or paste a backup here</label><textarea id="bk-paste" rows="3" spellcheck="false" placeholder="Paste backup text"></textarea>'+
+    '<div class="btns"><button type="button" class="btn ghost" id="bk-import" data-bk="import">Restore from pasted text</button></div>'+
+    '<p class="note" id="bk-msg" role="status" aria-live="polite">'+esc(BACKUP_MSG)+'</p></section>';
+}
+
 function nextAction(c){
   var role=c.role;
   function gapNow(){for(var i=0;i<c.gaps.length;i++){var g=c.gaps[i];if(!S.gaps[role+':'+i]&&g.lvl<=S.stage)return {kind:'gap',key:role+':'+i,title:'Learn '+g.n,why:g.why,label:'Mark learned',tab:'skills',tabName:'Bridge skills'};}return null;}
@@ -139,7 +279,7 @@ function overviewView(c){
     tile('Subjects mapped',c.M.length,'to '+esc(c.R.name)+' work')+
     tile('Bridge skills',c.doneGaps+' / '+c.gaps.length,'learned so far',Math.round(c.doneGaps/c.gaps.length*100))+
     tile('Project tasks',c.doneT+' / '+c.total,'done in the 4-week plan',Math.round(c.doneT/c.total*100))+
-    tile('Pace',HRS[S.stage-1]+' hrs','a week, beside exams')+'</div>';
+    tile('Pace',paceHours()?paceHours()+' hrs':'Pause',paceHours()?'a week, beside exams':'exam week: revise first')+'</div>';
 
   var uncovered=c.gaps.filter(function(g){return !g.from.some(function(f){return c.inSyl[f];});}).length;
   var map='<section class="card" aria-labelledby="h-map"><div class="card-h"><div><h2 id="h-map">How your classes connect to '+esc(c.R.name)+'</h2>'+
@@ -150,7 +290,7 @@ function overviewView(c){
 
   var wk='<section class="mini"><span class="mono">This weekend</span><h3>'+esc(c.plan.weekend.title)+'</h3><p>'+esc(c.plan.weekend.brief)+'</p>'+
     '<button type="button" class="btn" id="see-plan" data-go="project">See the 4-week plan</button></section>';
-  return hero+tiles+map+wk;
+  return examBanner()+hero+tiles+streakCard(c)+matchCard(c)+map+roadmapCard()+wk;
 }
 
 function subjectsView(c){
@@ -211,7 +351,7 @@ function skillsView(c){
     return '<li class="sk '+cls+'"><input type="checkbox" id="'+id+'" data-kind="gap" data-key="'+role+':'+x.i+'"'+(x.done?' checked':'')+'>'+
       '<label for="'+id+'"><span class="sk-top"><span>'+esc(g.n)+'</span><span class="pill '+(x.done?'done':(x.now?'now':'later'))+'">'+(x.done?'Learned':(x.now?'Start now':'Later'))+'</span></span>'+
       '<span class="sk-why">'+esc(g.why)+'</span>'+
-      (feeds.length?'<span class="sk-from">Builds on '+esc(feeds.join(', '))+'</span>':'<span class="sk-from warn">Not covered by your current subjects</span>')+'</label></li>';
+      (feeds.length?'<span class="sk-from">Builds on '+esc(feeds.join(', '))+'</span>':'<span class="sk-from warn">Not covered by your current subjects</span>')+'</label>'+learnLinks(g)+'</li>';
   }).join('');
   return '<section class="card"><div class="card-h"><div><h2>Missing bridge skills</h2><p>Not in a typical first- or second-year syllabus, but expected in '+esc(c.R.name)+' internships. Tick a skill when you can use it without a tutorial.</p></div></div>'+fl+
     (rows?'<ul class="sks">'+rows+'</ul>':'<p class="note">Nothing here yet. Try another filter.</p>')+'</section>';
@@ -250,13 +390,15 @@ function storyView(c){
   }).join('');
   return '<section class="card"><div class="card-h"><div><h2>Semester story</h2><p>Save each semester as it ends. Next term, change the semester on the left and save again. Your saved lines become the projects section of your resume.</p></div>'+
     '<button type="button" class="btn" id="save-story" data-save="1">Save '+esc(storyLabel())+'</button></div></section>'+
-    (entries||'<div class="empty">Nothing saved yet. Tick off some skills and tasks, then save this semester.</div>')+
+    (entries||'<div class="empty">Nothing saved yet. Tick off some skills and tasks, then save this semester.</div>')+backupCard()+
     (COPYFAIL?'<textarea class="copybox" id="copybox" readonly rows="4">'+esc(COPYFAIL)+'</textarea>':'');
 }
 
 function render(){
   var c=ctx();
-  document.getElementById('pace').textContent=c.stage.pace;
+  document.getElementById('pace').textContent=c.stage.pace+(examInfo()&&examInfo().mode!=='normal'&&examInfo().mode!=='past'?' Pace is reduced for your exam.':'');
+  var ex=document.getElementById('exam');if(ex&&ex.value!==S.exam)ex.value=S.exam;
+  var eh=document.getElementById('exam-hint');if(eh){var ei=examInfo();eh.textContent=!ei?'Optional. Adds exam-aware pacing.':(ei.mode==='past'?'That date has passed. Clear it or pick the next one.':ei.n+' day'+(ei.n===1?'':'s')+' to go.');}
   document.getElementById('sum').textContent=(S.prog==='other'?'Custom':progLabel()+' · Sem '+S.sem)+' · '+c.R.name;
   var hint=c.M.length+(c.M.length===1?' subject':' subjects')+' mapped.';
   if(c.res.unmapped.length)hint+=' Not recognised: '+c.res.unmapped.join('; ')+'. Try the standard name, for example "Data Structures".';
@@ -301,8 +443,8 @@ function toggleFocus(f){
 var out=document.getElementById('out');
 out.addEventListener('change',function(e){
   var t=e.target;if(!t||!t.dataset)return;
-  if(t.dataset.kind==='gap'){if(t.checked)S.gaps[t.dataset.key]=1;else delete S.gaps[t.dataset.key];save();rerender(t.id);}
-  else if(t.dataset.kind==='task'){if(t.checked)S.tasks[t.dataset.key]=1;else delete S.tasks[t.dataset.key];save();rerender(t.id);}
+  if(t.dataset.kind==='gap'){if(t.checked){S.gaps[t.dataset.key]=1;touch();}else delete S.gaps[t.dataset.key];save();rerender(t.id);}
+  else if(t.dataset.kind==='task'){if(t.checked){S.tasks[t.dataset.key]=1;touch();}else delete S.tasks[t.dataset.key];save();rerender(t.id);}
 });
 out.addEventListener('click',function(e){
   var f=e.target.closest('[data-focus]');if(f){toggleFocus(f);return;}
@@ -311,10 +453,12 @@ out.addEventListener('click',function(e){
   if(d.auth){showAuth(d.auth);return;}
   if(d.tab){goTab(d.tab);return;}
   if(d.go){goTab(d.go);return;}
-  if(d.next){if(d.next==='gap')S.gaps[d.key]=1;else S.tasks[d.key]=1;save();rerender('next-btn');return;}
+  if(d.next){if(d.next==='gap')S.gaps[d.key]=1;else S.tasks[d.key]=1;touch();save();rerender('next-btn');return;}
   if(d.sid){S.status[d.sid]=d.status;save();rerender(b.id);return;}
   if(d.filter){S.filter=d.filter;save();rerender(b.id);return;}
-  if(d.save){saveStory();rerender('save-story');return;}
+  if(d.role){S.role=d.role;FOCUS=null;save();if(typeof drawRoles==='function')drawRoles();rerender('tab-overview');return;}
+  if(d.bk){bkAction(d.bk,b);return;}
+  if(d.save){saveStory();touch();save();rerender('save-story');return;}
   if(d.del!==undefined){S.story.splice(+d.del,1);save();rerender('save-story');return;}
   if(d.copy!==undefined){copyText(document.getElementById('resume-'+d.copy).textContent,b);return;}
   if(d.copyplan){copyText(planText(ctx()),b);return;}
@@ -327,6 +471,21 @@ out.addEventListener('keydown',function(e){
     var i=0;TABS.forEach(function(t,k){if(t[0]===tb.dataset.tab)i=k;});
     i=(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length;
     e.preventDefault();goTab(TABS[i][0]);
+  }
+});
+function bkAction(a,btn){
+  if(a==='export'){var txt=exportData();var fail=function(){COPYFAIL=txt;render();};try{navigator.clipboard.writeText(txt).then(function(){BACKUP_MSG='Backup copied. Paste it into a text file or a note.';render();},fail);}catch(e){fail();}return;}
+  if(a==='download'){
+    try{var bl=new Blob([exportData()],{type:'application/json'}),u=URL.createObjectURL(bl),el=document.createElement('a');el.href=u;el.download='shiva-backup-'+dayKey()+'.json';document.body.appendChild(el);el.click();document.body.removeChild(el);setTimeout(function(){URL.revokeObjectURL(u);},1500);BACKUP_MSG='Download started. If nothing downloads here, use Copy backup instead.';}
+    catch(e){BACKUP_MSG='Download is not available here. Use Copy backup instead.';}
+    render();return;}
+  if(a==='import'){var v=(document.getElementById('bk-paste')||{}).value||'';if(!v.trim()){BACKUP_MSG='Paste your backup text first.';render();return;}applyImport(v);render();}
+}
+out.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='bk-file'&&e.target.files&&e.target.files[0]){
+    var f=e.target.files[0];
+    if(f.size>600000){BACKUP_MSG='That file is too large to be a SHIVA backup.';render();return;}
+    var rd=new FileReader();rd.onload=function(){applyImport(String(rd.result));render();};rd.onerror=function(){BACKUP_MSG='Could not read that file.';render();};rd.readAsText(f);
   }
 });
 window.addEventListener('hashchange',function(){var h=hashTab();if(h&&h!==S.tab){S.tab=h;save();render();}});
@@ -381,6 +540,7 @@ function setupControls(){
   document.getElementById('syl').value=S.text;
   drawRoles();
   drawStages();
+  document.getElementById('exam').value=S.exam||'';
   try{if(window.matchMedia('(max-width:920px)').matches)document.getElementById('setup').open=false;}catch(e){}
 }
 
@@ -397,6 +557,8 @@ document.getElementById('sem').addEventListener('change',function(e){
 });
 document.getElementById('roles').addEventListener('change',function(e){S.role=e.target.value;FOCUS=null;save();render();});
 document.getElementById('stages').addEventListener('change',function(e){S.stage=+e.target.value;save();render();});
+document.getElementById('exam').addEventListener('change',function(e){S.exam=e.target.value||'';save();render();});
+document.getElementById('exam-clear').addEventListener('click',function(){S.exam='';document.getElementById('exam').value='';save();render();});
 var timer=null;
 document.getElementById('syl').addEventListener('input',function(e){S.text=e.target.value;FOCUS=null;save();clearTimeout(timer);timer=setTimeout(render,250);});
 

@@ -23,6 +23,16 @@ python3 -m http.server 8000
 
 Then visit http://localhost:8000.
 
+## Built for the long run
+
+- **Role match**: the Overview ranks the three roles your current subjects fit best, with a Switch button.
+- **Exam-aware pacing**: set your next exam date (setup step 4). Three weeks out the pace halves, in the last week the project pauses.
+- **Streak and badges**: finish a skill or task each day to build a streak. Seven badges, from First step to Capstone shipped.
+- **Next semesters**: focus, build and apply guidance for this and the next two semesters (BCA 3-year path included). Edit `ROADMAP` in `js/data.js`.
+- **Learn links**: each bridge skill links to video tutorials and free-course searches.
+- **Backup and restore** (Story tab): copy or download your progress as JSON, restore it from a file or pasted text. Imports are validated and cleaned. Works for guests too, and moves progress between devices.
+- **Install and offline**: served over https or localhost, the browser offers to install SHIVA, and it then opens without internet (`manifest.webmanifest`, `sw.js`). Bump `VERSION` in `sw.js` when you change files.
+
 ## Accounts, guest mode and saving
 
 - **Create account / Log in**: the first screen. Name, email and a password of at least 8 characters with a letter and a number.
@@ -46,6 +56,8 @@ shiva/
   js/app.js       state, accounts, subject matching and the interface
   js/bg.js        the live background (flow-field particles and aurora)
   assets/logo.svg the SHIVA emblem (also used as the favicon)
+  sw.js           offline cache (installable app)
+  manifest.webmanifest
   README.md
 ```
 
@@ -98,5 +110,4 @@ Any static host works over https.
 - Move accounts to a real backend so progress follows students across devices.
 - Let colleges upload their own syllabus as a file and map it automatically.
 - Use an AI model to map subjects the patterns do not recognise.
-- Add curated course links per bridge skill (affiliate partnerships).
 - Offer a first-year onboarding dashboard to colleges (B2B licensing).

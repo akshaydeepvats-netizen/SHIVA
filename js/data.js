@@ -585,3 +585,19 @@ PLAN.game={capstone:'Arcade Survival Game',
   {t:'Make it feel real',tasks:['Add gravity, collisions and a jump','Use vectors for movement and aiming','Add one animated sprite or model'],ship:'Movement that feels responsive.',from:['physics','linalg','calc']},
   {t:'Add opposition',tasks:['Add enemies that chase using simple pathfinding','Make difficulty grow over time','Add sound effects and a start screen'],ship:'A game with a goal and rising challenge.',from:['ds','discrete','ai']},
   {t:'Ship it',tasks:['Fix the three worst bugs found by friends playing it','Export a web or desktop build','Publish on itch.io with screenshots and a 30-second trailer'],ship:'A public game page with a link to play.',from:['comm','project']}]};
+
+/* Semester-by-semester roadmap: what to focus on, build and apply for. */
+var ROADMAP={
+ 1:{f:'Programming basics, maths and the habit of regular practice.',b:'A small command-line tool or calculator you actually use.',a:'Join one club or community; start a GitHub account.'},
+ 2:{f:'Data structures basics and clean problem solving.',b:'A mini project with a README, pushed to GitHub.',a:'Solve easy practice problems weekly; try a first hackathon as a team member.'},
+ 3:{f:'Core subjects of your branch: databases, OS or circuits, depending on your path.',b:'A project that stores real data and has a simple interface.',a:'Apply to college tech teams and open-source starter issues.'},
+ 4:{f:'Algorithms, networks and the first role-specific skills.',b:'Your weekend project for the target role, finished and public.',a:'Build a one-page resume; look for a summer mini-internship or a virtual programme.'},
+ 5:{f:'Depth in your chosen role with bridge skills ticked off.',b:'The four-week capstone for your role.',a:'Apply for summer internships; ask a senior for a resume review.'},
+ 6:{f:'Specialisation electives and real-world tools.',b:'A second project that uses a different tool or dataset.',a:'Internship season: apply widely, practise interviews, collect one referral.'},
+ 7:{f:'Placement preparation and one deep portfolio project.',b:'A polished flagship project with a demo video.',a:'Campus placements, off-campus applications and a tidy LinkedIn.'},
+ 8:{f:'Final-year project and interview readiness.',b:'Final project written up as a short case study.',a:'Offers, higher-study applications and a plan for the first 90 days.'}
+};
+var ROADMAP_BCA={
+ 5:{f:'Role depth plus the mini project most BCA schemes require.',b:'The four-week capstone, documented as a report.',a:'Apply for internships and MCA or job-prep communities.'},
+ 6:{f:'Final-year project and placement preparation (three-year BCA ends here).',b:'A flagship project with a demo video.',a:'Campus drives, off-campus applications, and MCA entrance prep if you plan to study further.'}
+};
